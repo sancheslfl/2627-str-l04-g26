@@ -5,13 +5,13 @@
 #include "temp_task.h"
 
 #define TEMP_TASK_STACK_WORDS   512     /* medir com uxTaskGetStackHighWaterMark */
-#define TEMP_REQ_QUEUE_LEN      8
+#define TEMP_REQ_QUEUE_LEN      9        /* 1 pedido por cada comando da consola + 1 extra */
 #define RGB_ACTIVE_LOW          1       /* confirmar na placa (ver notas) */
 
 /* ---- Hardware (mbed Application Board) ---- */
 static LM75B  sensor(p28, p27);
 static PwmOut ledR(p23), ledG(p24), ledB(p25);
-static bool   sensorOk = false;
+static bool   sensorOk = false; /* LM75B inicializado com sucesso */
 
 /* ---- Estado: pertence SÓ a esta tarefa (excepto alarmEn, ver getter) ---- */
 static QueueHandle_t     qReq;
@@ -21,9 +21,8 @@ static QueueHandle_t     qSound;
 static int           pmon  = TEMP_PMON_DEFAULT;
 static int           tlow  = TEMP_TLOW_DEFAULT;
 static int           thigh = TEMP_THIGH_DEFAULT;
-static volatile bool alarmEn = false;
-
-static bool   mmValid = false;
+static int           alarmEn = 0;
+static bool   mmValid = false;  
 static float  recMin, recMax;
 static time_t recMinWhen, recMaxWhen;
 
@@ -158,7 +157,7 @@ static void handle(const TempReq *rq, TickType_t *lastSample)
 static void vTaskTemp(void *pv)
 {
     (void)pv;
-    TempReq  rq;
+    TempReq  rq; /* pedido recebido */
     float    dummy;
     TickType_t lastSample = xTaskGetTickCount();
 
@@ -208,3 +207,7 @@ BaseType_t tempCall(TempReqType type, int32_t a, int32_t b,
     if (replyQ == NULL || out == NULL) return pdTRUE;
     return xQueueReceive(replyQ, out, wait);
 }
+
+
+
+
