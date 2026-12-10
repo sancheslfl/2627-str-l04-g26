@@ -21,7 +21,7 @@ struct AlarmConfig {
 DateTime clock_get_date_time(void);
 int clock_set_date_time(DateTime *dateTime);
 AlarmConfig clock_get_alarm(void);
-int clock_set_alarm(AlarmConfig *config);
+int clock_set_alarm(const AlarmConfig *config);
 
 void clock_set_alarm_enabled(bool enabled);
 #endif

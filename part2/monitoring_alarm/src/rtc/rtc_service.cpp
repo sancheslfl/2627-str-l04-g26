@@ -8,6 +8,9 @@
 extern uint8_t ALAC;
 static AlarmConfig current_alarm = {12, 0, 0};
 
+static struct tm to_tm(DateTime *dateTime);
+static int validate_date_time(const DateTime *dateTime);
+
 // ========================================
 // Date and time operations
 // ========================================
@@ -20,7 +23,7 @@ static AlarmConfig current_alarm = {12, 0, 0};
 */
 int clock_set_date_time(DateTime *dateTime) 
 {
-    int result = !validate_date_time(dateTime);
+    int result = validate_date_time(dateTime);
 
     if (result != 0) return result;
 

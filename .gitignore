@@ -30,3 +30,5 @@ part1/examples/
 
 # Configurações locais (contém caminhos específicos do teu PC)
 **/mbed_settings.py
+
+**/.venv/

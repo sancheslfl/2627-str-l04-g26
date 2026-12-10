@@ -1,6 +1,7 @@
 #include <string.h>
 #include "mbed.h"
 #include "LM75B.h"
+#include "FreeRTOS.h"
 #include "task.h"
 #include "temp_task.h"
 

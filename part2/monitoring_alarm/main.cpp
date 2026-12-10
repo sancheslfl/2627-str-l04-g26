@@ -2,12 +2,15 @@
 #include "FreeRTOS.h"
 #include "task.h"
 #include "queue.h"
+#include "src/temperature/temp_task.h"
 
 DigitalOut led1(LED1);
 DigitalOut led2(LED2);
 Serial pc(USBTX, USBRX);
 
 QueueHandle_t xQueue;
+
+uint8_t ALAC = 0;   // alarm enable/disable
 
 extern void monitor(void);
 
@@ -68,9 +71,23 @@ int main( void ) {
     /* --- APPLICATION TASKS CAN BE CREATED HERE --- */
 
     xQueue = xQueueCreate( 3, sizeof( int32_t ) );
+    SemaphoreHandle_t i2cMutex = xSemaphoreCreateMutex();
+    if (xQueue == NULL || i2cMutex == NULL) {
+        printf("Failed to initialize queues or I2C mutex\n");
+        return 1;
+    }
+
+    // The sound task is not implemented yet; no alarm queue is connected.
+    if (tempTaskInit(tskIDLE_PRIORITY + 2, i2cMutex, NULL) != pdPASS) {
+        printf("Failed to initialize temperature task\n");
+        return 1;
+    }
     
-    xTaskCreate( vTask1, "Task 1", 2*configMINIMAL_STACK_SIZE, NULL, 1, NULL );
-    xTaskCreate( vTask2, "Task 2", 2*configMINIMAL_STACK_SIZE, NULL, 2, NULL );
+    if (xTaskCreate( vTask1, "Task 1", 2*configMINIMAL_STACK_SIZE, NULL, 1, NULL ) != pdPASS ||
+        xTaskCreate( vTask2, "Task 2", 2*configMINIMAL_STACK_SIZE, NULL, 2, NULL ) != pdPASS) {
+        printf("Failed to initialize console example tasks\n");
+        return 1;
+    }
     
     /* Start the created tasks running. */
     vTaskStartScheduler();
