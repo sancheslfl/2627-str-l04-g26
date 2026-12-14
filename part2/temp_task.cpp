@@ -1,3 +1,4 @@
+#include "FreeRTOS.h"
 #include <string.h>
 #include "mbed.h"
 #include "LM75B.h"
@@ -5,7 +6,7 @@
 #include "temp_task.h"
 
 #define TEMP_TASK_STACK_WORDS   512     /* medir com uxTaskGetStackHighWaterMark */
-#define TEMP_REQ_QUEUE_LEN      9        /* 1 pedido por cada comando da consola + 1 extra */
+#define TEMP_REQ_QUEUE_LEN      8       /* 1 pedido por cada comando da consola */
 #define RGB_ACTIVE_LOW          1       /* confirmar na placa (ver notas) */
 
 /* ---- Hardware (mbed Application Board) ---- */
@@ -18,12 +19,12 @@ static QueueHandle_t     qReq;
 static SemaphoreHandle_t mI2C;
 static QueueHandle_t     qSound;
 
-static int           pmon  = TEMP_PMON_DEFAULT;
-static int           tlow  = TEMP_TLOW_DEFAULT;
-static int           thigh = TEMP_THIGH_DEFAULT;
-static int           alarmEn = 0;
-static bool   mmValid = false;  
-static float  recMin, recMax;
+static int pmon  = TEMP_PMON_DEFAULT;
+static int tlow  = TEMP_TLOW_DEFAULT;
+static int thigh = TEMP_THIGH_DEFAULT;
+static int alarmEn = 0;
+static bool mmValid = false;  /* min/max válidos (verificação) */
+static float recMin, recMax;
 static time_t recMinWhen, recMaxWhen;
 
 static float lastTemp = 0.0f;
@@ -36,12 +37,12 @@ bool tempAlarmEnabled(void) { return alarmEn; }
 /* ---- LED RGB: azul (<=tlow) -> verde (meio) -> vermelho (>=thigh) ---- */
 static void rgbWrite(float r, float g, float b)
 {
-#if RGB_ACTIVE_LOW
+#if RGB_ACTIVE_LOW 
     r = 1.0f - r; g = 1.0f - g; b = 1.0f - b;
 #endif
     ledR = r; ledG = g; ledB = b;
 }
-
+/* ---- LED RGB: azul (<=tlow) -> verde (meio) -> vermelho (>=thigh) ---- */
 static void setRgb(float t)
 {
     float x;
@@ -52,7 +53,7 @@ static void setRgb(float t)
         if (x < 0.0f) x = 0.0f;
         if (x > 1.0f) x = 1.0f;
     }
-    if (x < 0.5f) rgbWrite(0.0f,        2.0f * x,        1.0f - 2.0f * x);
+    if (x < 0.5f) rgbWrite(0.0f, 2.0f * x,        1.0f - 2.0f * x);
     else          rgbWrite(2.0f * x - 1.0f, 2.0f - 2.0f * x, 0.0f);
 }
 
@@ -76,14 +77,14 @@ static int sample(float *out)
     float t = 0.0f;
 
     if (mI2C) xSemaphoreTake(mI2C, portMAX_DELAY);
-    if (!sensorOk) sensorOk = sensor.open();
+    if (!sensorOk) sensorOk = sensor.open(); /* Verificar inicialização do sensor */
     if (sensorOk)  t = sensor.temp();
     if (mI2C) xSemaphoreGive(mI2C);
 
-    if (!sensorOk) return TEMP_ERR_SENSOR;
+    if (!sensorOk) return TEMP_ERR_SENSOR; /* se o sensor não estiver inicializado da erro */
 
-    lastTemp = t;
-    haveLast = true;
+    lastTemp = t; // guardar última amostra para a consola
+    haveLast = true; // sinalizar que já temos uma amostra válida
 
     updateMinMax(t);
     setRgb(t);
