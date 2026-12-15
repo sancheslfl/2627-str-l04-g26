@@ -54,20 +54,20 @@ typedef struct {
 /* Cria fila de pedidos e tarefa. i2cMutex: mutex partilhado do barramento I2C
    (LM75B e MMA7660 usam p28/p27); pode ser NULL só em testes isolados.
    soundQueue: fila de AlarmEvt da tarefa Som; pode ser NULL (sem alarmes). */
-BaseType_t tempTaskInit(UBaseType_t priority,
+BaseType_t temp_task_init(UBaseType_t priority,
                         SemaphoreHandle_t i2cMutex,
                         QueueHandle_t soundQueue);
 
 /* Envia um pedido e espera a resposta em replyQ (fila de 1 item TempResp,
    criada e usada só por quem chama). Devolve pdTRUE se recebeu resposta. */
-BaseType_t tempCall(TempReqType type, int32_t a, int32_t b,
+BaseType_t temp_call(TempReqType type, int32_t a, int32_t b,
                     QueueHandle_t replyQ, TempResp *out, TickType_t wait);
 
 /* Para o LCD mostrar a letra T (leitura de 1 byte, atómica no Cortex-M3) */
-bool tempAlarmEnabled(void);
+bool temp_is_alarm_enabled(void);
 
 /* Gancho do LCD: o dono do LCD define esta função (a versão aqui é "weak"). */
-void lcdShowTemp(float t);
+void lcd_show_temp(float t);
 
 #ifdef __cplusplus
 }

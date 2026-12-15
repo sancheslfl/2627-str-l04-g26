@@ -31,12 +31,12 @@ static time_t recMinWhen, recMaxWhen;
 static float lastTemp = 0.0f;
 static bool  haveLast = false;
 
-extern "C" __attribute__((weak)) void lcdShowTemp(float t) { (void)t; }
+extern "C" __attribute__((weak)) void lcd_show_temp(float t) { (void)t; }
 
-bool tempAlarmEnabled(void) { return alarmEn; }
+bool temp_is_alarm_enabled(void) { return alarmEn; }
 
 /* ---- LED RGB: azul (<=tlow) -> verde (meio) -> vermelho (>=thigh) ---- */
-static void rgbWrite(float r, float g, float b)
+static void rgb_write(float r, float g, float b)
 {
 #if RGB_ACTIVE_LOW
     r = 1.0f - r; g = 1.0f - g; b = 1.0f - b;
@@ -44,7 +44,7 @@ static void rgbWrite(float r, float g, float b)
     ledR = r; ledG = g; ledB = b;
 }
 
-static void setRgb(float t)
+static void set_rgb(float t)
 {
     float x;
     if (thigh <= tlow) {
@@ -54,12 +54,12 @@ static void setRgb(float t)
         if (x < 0.0f) x = 0.0f;
         if (x > 1.0f) x = 1.0f;
     }
-    if (x < 0.5f) rgbWrite(0.0f,        2.0f * x,        1.0f - 2.0f * x);
-    else          rgbWrite(2.0f * x - 1.0f, 2.0f - 2.0f * x, 0.0f);
+    if (x < 0.5f) rgb_write(0.0f,        2.0f * x,        1.0f - 2.0f * x);
+    else          rgb_write(2.0f * x - 1.0f, 2.0f - 2.0f * x, 0.0f);
 }
 
 /* ---- Registos min/max com timestamp do RTC ---- */
-static void updateMinMax(float t)
+static void update_min_max(float t)
 {
     time_t now = clock_get_timestamp();
     if (!mmValid) {
@@ -87,9 +87,9 @@ static int sample(float *out)
     lastTemp = t;
     haveLast = true;
 
-    updateMinMax(t);
-    setRgb(t);
-    lcdShowTemp(t);
+    update_min_max(t);
+    set_rgb(t);
+    lcd_show_temp(t);
 
     if (alarmEn && qSound && (t < tlow || t > thigh)) {
         AlarmEvt e = ALARM_EVT_TEMP;
@@ -143,7 +143,7 @@ static void handle(const TempReq *rq, TickType_t *lastSample)
         } else {
             tlow = (int)rq->a;
             thigh = (int)rq->b;
-            if (haveLast) setRgb(lastTemp);      /* a cor depende dos limiares */
+            if (haveLast) set_rgb(lastTemp);      /* a cor depende dos limiares */
         }
         break;
 
@@ -156,7 +156,7 @@ static void handle(const TempReq *rq, TickType_t *lastSample)
 }
 
 /* ---- Tarefa ---- */
-static void vTaskTemp(void *pv)
+static void temp_task(void *pv)
 {
     (void)pv;
     TempReq  rq; /* pedido recebido */
@@ -187,7 +187,7 @@ static void vTaskTemp(void *pv)
 }
 
 /* ---- API pública ---- */
-BaseType_t tempTaskInit(UBaseType_t priority,
+BaseType_t temp_task_init(UBaseType_t priority,
                         SemaphoreHandle_t i2cMutex,
                         QueueHandle_t soundQueue)
 {
@@ -195,10 +195,10 @@ BaseType_t tempTaskInit(UBaseType_t priority,
     qSound = soundQueue;
     qReq   = xQueueCreate(TEMP_REQ_QUEUE_LEN, sizeof(TempReq));
     if (qReq == NULL) return pdFAIL;
-    return xTaskCreate(vTaskTemp, "Temp", TEMP_TASK_STACK_WORDS, NULL, priority, NULL);
+    return xTaskCreate(temp_task, "Temp", TEMP_TASK_STACK_WORDS, NULL, priority, NULL);
 }
 
-BaseType_t tempCall(TempReqType type, int32_t a, int32_t b,
+BaseType_t temp_call(TempReqType type, int32_t a, int32_t b,
                     QueueHandle_t replyQ, TempResp *out, TickType_t wait)
 {
     TempReq rq;
