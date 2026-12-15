@@ -5,7 +5,7 @@
 // ========================================
 // RTC initialization
 // ========================================
-extern uint8_t ALAC;
+extern uint8_t alac;
 static AlarmConfig current_alarm = {12, 0, 0};
 
 static struct tm to_tm(DateTime *dateTime);
@@ -132,7 +132,7 @@ int clock_set_alarm(const AlarmConfig *config)
 
 void clock_set_alarm_enabled(bool enabled)
 {
-    ALAC = enabled;
+    alac = enabled;
 }
 
 // ========================================
