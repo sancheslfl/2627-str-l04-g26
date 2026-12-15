@@ -17,8 +17,9 @@ part1/examples/
 # Biblioteca Mbed OS (pesada e descarregável)
 **/mbed/
 
-# Pasta temporária de ferramentas do Mbed
-**/.temp/
+# Part 2 keeps the faculty's legacy Mbed build tools; see part2/.gitignore
+/.temp/
+part1/**/.temp/
 
 # Metadados do Mercurial (caso existam noutras subpastas)
 **/.hg/

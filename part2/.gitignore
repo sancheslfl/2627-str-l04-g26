@@ -1,0 +1,59 @@
+# Local faculty examples
+/examples/
+
+# Local SDK, tool caches and repository metadata
+**/.temp/*
+!**/.temp/tools/
+**/.temp/tools/.lock/
+**/.svn/
+**/.cache/
+
+# Local development environments and IDE settings
+**/venv/
+**/.env
+**/.env.*
+!**/.env.example
+**/.python-version
+**/.vscode/*
+!**/.vscode/c_cpp_properties.json
+!**/.vscode/tasks.json
+**/.idea/
+**/private_settings.py
+**/result
+**/result-*
+
+# Compiler/linker output and generated firmware
+*.o
+*.obj
+*.d
+*.elf
+*.axf
+*.map
+*.map.old
+*.hex
+*.bin
+*.srec
+*.lst
+*.su
+*.gcda
+*.gcno
+*.log
+**/compile_commands.json
+**/CMakeFiles/
+**/CMakeCache.txt
+**/.ninja_log
+**/.ninja_deps
+!**/.temp/tools/bootloaders/**/*.bin
+
+# Python and OS/editor artifacts
+*.pyo
+*.pyd
+**/.pytest_cache/
+**/.mypy_cache/
+**/.ruff_cache/
+.DS_Store
+Thumbs.db
+desktop.ini
+*.swp
+*.swo
+*~

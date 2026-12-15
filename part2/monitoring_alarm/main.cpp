@@ -3,11 +3,19 @@
 #include "task.h"
 #include "queue.h"
 #include "src/temperature/temp_task.h"
+<<<<<<< HEAD
 #include "semphr.h"
 #include "txCmdFRTOS/C12832/C12832.h" 
 #include "rtc_service.h"
 #include "src/console/ipc.h"
 #include "bubble_task.h"
+=======
+#include "src/rtc/rtc_service.h"
+
+DigitalOut led1(LED1);
+DigitalOut led2(LED2);
+Serial pc(USBTX, USBRX);
+>>>>>>> e7652eb7d2ecd509c27e11c925e7f86ba0c1c78e
 
 QueueHandle_t xQueue;
 
@@ -205,6 +213,12 @@ int main( void ) {
 
     if (xQueue == NULL || i2cMutex == NULL) {
         printf("Failed to initialize queues or I2C mutex\n");
+        return 1;
+    }
+
+    // Initialize the RTC before any task reads or writes its time.
+    if (!clock_init(NULL)) {
+        printf("Failed to initialize RTC\n");
         return 1;
     }
 
