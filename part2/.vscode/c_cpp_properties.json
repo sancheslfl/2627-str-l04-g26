@@ -1,0 +1,20 @@
+{
+    "configurations": [
+        {
+            "name": "LPC1768",
+            "includePath": [
+                "${workspaceFolder}/monitoring_alarm/src/**",
+                "${workspaceFolder}/monitoring_alarm/mbed/**"
+            ],
+            "defines": [
+                "TARGET_LPC1768",
+                "TARGET_LPC176X",
+                "TARGET_CORTEX_M3",
+                "TARGET_NXP"
+            ],
+            "compilerPath": "arm-none-eabi-g++",
+            "intelliSenseMode": "linux-gcc-arm"
+        }
+    ],
+    "version": 4
+}

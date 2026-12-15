@@ -8,3 +8,28 @@ part1/examples/
 **/defmplabxtrace.log
 **/defmplabxtrace.log.inx
 **/queuelogs/debugtool.txt
+
+**/flake.nix
+**/flake.lock
+**/.direnv
+**/.envrc
+
+# Biblioteca Mbed OS (pesada e descarregável)
+**/mbed/
+
+# Part 2 keeps the faculty's legacy Mbed build tools; see part2/.gitignore
+/.temp/
+part1/**/.temp/
+
+# Metadados do Mercurial (caso existam noutras subpastas)
+**/.hg/
+
+# Ficheiros gerados na compilação
+**/BUILD/
+*.pyc
+**/__pycache__/
+
+# Configurações locais (contém caminhos específicos do teu PC)
+**/mbed_settings.py
+
+**/.venv/
