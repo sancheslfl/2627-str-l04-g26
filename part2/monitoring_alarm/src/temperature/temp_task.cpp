@@ -4,6 +4,7 @@
 #include "FreeRTOS.h"
 #include "task.h"
 #include "temp_task.h"
+#include "rtc_service.h"
 
 #define TEMP_TASK_STACK_WORDS   512     /* medir com uxTaskGetStackHighWaterMark */
 #define TEMP_REQ_QUEUE_LEN      9        /* 1 pedido por cada comando da consola + 1 extra */
@@ -60,7 +61,7 @@ static void setRgb(float t)
 /* ---- Registos min/max com timestamp do RTC ---- */
 static void updateMinMax(float t)
 {
-    time_t now = time(NULL);
+    time_t now = clock_get_timestamp();
     if (!mmValid) {
         recMin = recMax = t;
         recMinWhen = recMaxWhen = now;

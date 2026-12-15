@@ -3,6 +3,7 @@
 #include "task.h"
 #include "queue.h"
 #include "src/temperature/temp_task.h"
+#include "src/rtc/rtc_service.h"
 
 DigitalOut led1(LED1);
 DigitalOut led2(LED2);
@@ -74,6 +75,12 @@ int main( void ) {
     SemaphoreHandle_t i2cMutex = xSemaphoreCreateMutex();
     if (xQueue == NULL || i2cMutex == NULL) {
         printf("Failed to initialize queues or I2C mutex\n");
+        return 1;
+    }
+
+    // Initialize the RTC before any task reads or writes its time.
+    if (!clock_init(NULL)) {
+        printf("Failed to initialize RTC\n");
         return 1;
     }
 
