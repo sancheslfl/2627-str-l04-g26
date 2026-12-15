@@ -1,3 +1,6 @@
+# Local faculty examples
+/examples/
+
 # Local SDK, tool caches and repository metadata
 **/.temp/*
 !**/.temp/tools/
