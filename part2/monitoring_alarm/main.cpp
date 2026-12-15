@@ -223,7 +223,7 @@ int main( void ) {
     }
 
     // The sound task is not implemented yet; no alarm queue is connected.
-    if (tempTaskInit(tskIDLE_PRIORITY + 2, i2cMutex, NULL) != pdPASS) {
+    if (temp_task_init(tskIDLE_PRIORITY + 2, i2cMutex, NULL) != pdPASS) {
         printf("Failed to initialize temperature task\n");
         return 1;
     }
