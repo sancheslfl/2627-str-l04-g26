@@ -4,7 +4,8 @@
             "name": "LPC1768",
             "includePath": [
                 "${workspaceFolder}/monitoring_alarm/src/**",
-                "${workspaceFolder}/monitoring_alarm/mbed/**"
+                "${workspaceFolder}/monitoring_alarm/mbed/**",
+                "${workspaceFolder}/monitoring_alarm/freertos-cm3/**"
             ],
             "defines": [
                 "TARGET_LPC1768",
@@ -12,7 +13,7 @@
                 "TARGET_CORTEX_M3",
                 "TARGET_NXP"
             ],
-            "compilerPath": "arm-none-eabi-g++",
+            "compilerPath": "${env:GCC_ARM_PATH}/arm-none-eabi-g++",
             "intelliSenseMode": "linux-gcc-arm"
         }
     ],

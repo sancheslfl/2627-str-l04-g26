@@ -2,6 +2,9 @@
 #ifndef RTC_SERVICE_H
 #define RTC_SERVICE_H
 
+#include "FreeRTOS.h"
+#include "task.h"
+
 struct DateTime {
     int year;
     int month;
@@ -18,10 +21,19 @@ struct AlarmConfig {
     int seconds;
 };
 
-DateTime clock_get_date_time(void);
-int clock_set_date_time(DateTime *dateTime);
-AlarmConfig clock_get_alarm(void);
-int clock_set_alarm(AlarmConfig *config);
+enum ClockResult {
+    CLOCK_SUCCESS = 0,
+    CLOCK_INVALID_DATE = 1,
+    CLOCK_INVALID_TIME = 2,
+    CLOCK_CONVERSION_ERROR = 3
+};
 
+DateTime clock_get_date_time(void);
+int clock_set_date_time(const DateTime *dateTime);
+AlarmConfig clock_get_alarm(void);
+int clock_set_alarm(const AlarmConfig *config);
+
+bool clock_is_alarm_enabled(void);
 void clock_set_alarm_enabled(bool enabled);
+
 #endif

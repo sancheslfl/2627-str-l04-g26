@@ -1,0 +1,15 @@
+BUILD/LPC1768/GCC_ARM/mbed/hal/mbed_pinmap_common.o: \
+ mbed/hal/mbed_pinmap_common.c BUILD/LPC1768/GCC_ARM/mbed_config.h \
+ mbed/hal/pinmap.h \
+ mbed/targets/TARGET_NXP/TARGET_LPC176X/TARGET_MBED_LPC1768/PinNames.h \
+ mbed/targets/TARGET_NXP/TARGET_LPC176X/device/cmsis.h \
+ mbed/targets/TARGET_NXP/TARGET_LPC176X/device/LPC17xx.h \
+ mbed/cmsis/TARGET_CORTEX_M/core_cm3.h \
+ mbed/cmsis/TARGET_CORTEX_M/cmsis_version.h \
+ mbed/cmsis/TARGET_CORTEX_M/cmsis_compiler.h \
+ mbed/cmsis/TARGET_CORTEX_M/cmsis_gcc.h \
+ mbed/cmsis/TARGET_CORTEX_M/mpu_armv7.h \
+ mbed/targets/TARGET_NXP/TARGET_LPC176X/device/system_LPC17xx.h \
+ mbed/targets/TARGET_NXP/TARGET_LPC176X/device/cmsis_nvic.h \
+ mbed/platform/mbed_error.h mbed/platform/mbed_retarget.h \
+ mbed/platform/mbed_toolchain.h mbed/platform/mbed_preprocessor.h
