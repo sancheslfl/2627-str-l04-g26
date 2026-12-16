@@ -25,7 +25,7 @@ extern SemaphoreHandle_t semConfSound;
 extern volatile int hb;
 extern volatile int bl;
 extern volatile int cs;
-extern volatile int alac;
+extern volatile int ALAC;
 extern volatile int alat;
 extern volatile int tala; 
 
@@ -100,7 +100,7 @@ void cmd_rt(int argc, char **argv) {
     if (argc != 1) { printf("Uso: rt\r\n"); return; }
 
     TempResp rs;
-    if (tempCall(TREQ_READ, 0, 0, qTempReply, &rs, TEMP_WAIT) != pdTRUE) {
+    if (temp_call(TREQ_READ, 0, 0, qTempReply, &rs, TEMP_WAIT) != pdTRUE) {
         printf("Erro: timeout na tarefa de temperatura.\r\n");
         return;
     }
@@ -116,7 +116,7 @@ void cmd_rmm(int argc, char **argv) {
     if (argc != 1) { printf("Uso: rmm\r\n"); return; }
 
     TempResp rs;
-    if (tempCall(TREQ_GET_MINMAX, 0, 0, qTempReply, &rs, TEMP_WAIT) != pdTRUE) {
+    if (temp_call(TREQ_GET_MINMAX, 0, 0, qTempReply, &rs, TEMP_WAIT) != pdTRUE) {
         printf("Erro: timeout na tarefa de temperatura.\r\n");
         return;
     }
@@ -140,7 +140,7 @@ void cmd_cmm(int argc, char **argv) {
     if (argc != 1) { printf("Uso: cmm\r\n"); return; }
 
     TempResp rs;
-    if (tempCall(TREQ_CLEAR_MINMAX, 0, 0, qTempReply, &rs, TEMP_WAIT) != pdTRUE) {
+    if (temp_call(TREQ_CLEAR_MINMAX, 0, 0, qTempReply, &rs, TEMP_WAIT) != pdTRUE) {
         printf("Erro: timeout na tarefa de temperatura.\r\n");
         return;
     }
@@ -152,7 +152,7 @@ void cmd_rp(int argc, char **argv) {
     if (argc != 1) { printf("Uso: rp\r\n"); return; }
 
     TempResp rs;
-    if (tempCall(TREQ_GET_PARAMS, 0, 0, qTempReply, &rs, TEMP_WAIT) != pdTRUE) {
+    if (temp_call(TREQ_GET_PARAMS, 0, 0, qTempReply, &rs, TEMP_WAIT) != pdTRUE) {
         printf("Erro: timeout na tarefa de temperatura.\r\n");
         return;
     }
@@ -166,7 +166,7 @@ void cmd_mmp(int argc, char **argv) {
         return;
     }
     TempResp rs;
-    if (tempCall(TREQ_SET_PMON, p, 0, qTempReply, &rs, TEMP_WAIT) != pdTRUE || rs.status != TEMP_OK) {
+    if (temp_call(TREQ_SET_PMON, p, 0, qTempReply, &rs, TEMP_WAIT) != pdTRUE || rs.status != TEMP_OK) {
         printf("Erro ao alterar pmon.\r\n");
         return;
     }
@@ -191,12 +191,12 @@ void cmd_rai(int argc, char **argv) {
 
     AlarmConfig ac = clock_get_alarm();
     TempResp rs;
-    if (tempCall(TREQ_GET_PARAMS, 0, 0, qTempReply, &rs, TEMP_WAIT) != pdTRUE) {
+    if (temp_call(TREQ_GET_PARAMS, 0, 0, qTempReply, &rs, TEMP_WAIT) != pdTRUE) {
         printf("Erro: timeout na tarefa de temperatura.\r\n");
         return;
     }
     printf("Alarm Clock: %02d:%02d:%02d (%s)\r\n",
-           ac.hours, ac.minutes, ac.seconds, alac ? "ativo" : "inativo");
+           ac.hours, ac.minutes, ac.seconds, ALAC ? "ativo" : "inativo");
     printf("Alarm Temp:  tlow=%d C, thigh=%d C (%s)\r\n",
            rs.tlow, rs.thigh, rs.alarmEn ? "ativo" : "inativo");
 }
@@ -224,7 +224,7 @@ void cmd_sat(int argc, char **argv) {
         return;
     }
     TempResp rs;
-    if (tempCall(TREQ_SET_THRESH, tl, th, qTempReply, &rs, TEMP_WAIT) != pdTRUE || rs.status != TEMP_OK) {
+    if (temp_call(TREQ_SET_THRESH, tl, th, qTempReply, &rs, TEMP_WAIT) != pdTRUE || rs.status != TEMP_OK) {
         printf("Erro ao atualizar limiares.\r\n");
         return;
     }
@@ -248,7 +248,7 @@ void cmd_adat(int argc, char **argv) {
         return;
     }
     TempResp rs;
-    if (tempCall(TREQ_SET_ALARM, v, 0, qTempReply, &rs, TEMP_WAIT) != pdTRUE) {
+    if (temp_call(TREQ_SET_ALARM, v, 0, qTempReply, &rs, TEMP_WAIT) != pdTRUE) {
         printf("Erro ao alterar alarme de temperatura.\r\n");
         return;
     }

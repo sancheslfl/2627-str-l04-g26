@@ -6,15 +6,10 @@
 
 #include <time.h>
 
-<<<<<<< HEAD
 // ========================================
 // RTC initialization
 // ========================================
-extern uint8_t alac;
-=======
 extern uint8_t ALAC;
-
->>>>>>> e7652eb7d2ecd509c27e11c925e7f86ba0c1c78e
 static AlarmConfig current_alarm = {12, 0, 0};
 
 static SemaphoreHandle_t rtc_mutex;
@@ -264,20 +259,5 @@ bool clock_is_alarm_enabled(void)
 
 void clock_set_alarm_enabled(bool enabled)
 {
-<<<<<<< HEAD
-    alac = enabled;
-=======
-    xSemaphoreTake(rtc_mutex, portMAX_DELAY);
-
-    if (ALAC != enabled) {
-        disarm_alarm();
-
-        ALAC = enabled;
-
-        if (ALAC)
-            arm_alarm();
-    }
-
-    xSemaphoreGive(rtc_mutex);
->>>>>>> e7652eb7d2ecd509c27e11c925e7f86ba0c1c78e
+    ALAC = enabled;
 }

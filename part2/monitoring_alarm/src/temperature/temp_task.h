@@ -15,7 +15,7 @@ extern "C" {
 
 /* Valores iniciais (enunciado) */
 #define TEMP_PMON_DEFAULT    5
-#define TEMP_TLOW_DEFAULT   15
+#define TEMP_TLOW_DEFAULT   25
 #define TEMP_THIGH_DEFAULT  30
 
 /* Códigos de estado das respostas */

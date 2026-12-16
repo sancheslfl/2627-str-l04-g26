@@ -3,19 +3,18 @@
 #include "task.h"
 #include "queue.h"
 #include "src/temperature/temp_task.h"
-<<<<<<< HEAD
+
 #include "semphr.h"
 #include "txCmdFRTOS/C12832/C12832.h" 
 #include "rtc_service.h"
 #include "src/console/ipc.h"
 #include "bubble_task.h"
-=======
+
 #include "src/rtc/rtc_service.h"
 
 DigitalOut led1(LED1);
 DigitalOut led2(LED2);
-Serial pc(USBTX, USBRX);
->>>>>>> e7652eb7d2ecd509c27e11c925e7f86ba0c1c78e
+
 
 QueueHandle_t xQueue;
 
@@ -35,9 +34,9 @@ float temp = 20.0f;               // Temperatura atual
 
 int pmon = 5;                     // Período de monitorização (seg)
 int tala = 3;                     // Duração do sinal de alarme PWM (seg)
-int tlow = 15, thigh = 30;        // Limites de temperatura (ºC)
+int tlow = 22, thigh = 30;        // Limites de temperatura (ºC)
 
-int alac = 0, alat = 0;           // Alarmes desativados inicialmente (ALAC, ALAT)
+int ALAC = 0, alat = 0;           // Alarmes desativados inicialmente (ALAC, ALAT)
 int alah = 12, alam = 0, alas = 0;// Hora do alarme do relógio (12:00:00)
 
 int bl = 1;                       // Bubble Level ativo
@@ -61,7 +60,7 @@ SemaphoreHandle_t semAlarmTemp;
 SemaphoreHandle_t semBubbleLv;
 SemaphoreHandle_t semConfSound;
 
-extern "C" void lcdShowTemp(float t)
+extern "C" void lcd_show_temp(float t)
 {
     temp = t;
 }
@@ -116,7 +115,7 @@ void ui_cmd_detetado(const char* nome_cmd)
 void Uidisplay(void)
 {
     DateTime dt = clock_get_date_time();
-    bool atEn = tempAlarmEnabled();
+    bool atEn = temp_is_alarm_enabled();
 
     lcd.set_auto_up(0);
     lcd.fillrect(0, 0, 127, 31, 0);
@@ -127,7 +126,7 @@ void Uidisplay(void)
 
     // Linha 2: Alarmes ativos (C = Clock, T = Temp)
     lcd.locate(0, 11);
-    lcd.printf("A: %c%c", alac ? 'C' : ' ', atEn ? 'T' : ' ');
+    lcd.printf("A: %c%c", ALAC ? 'C' : ' ', atEn ? 'T' : ' ');
 
     // Linha 3: Temperatura
     lcd.locate(0, 22);
