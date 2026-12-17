@@ -5,7 +5,7 @@
 
 static PwmOut buzzer(p26);
 
-static const int tala = 3;
+extern volatile int TALA;
 
 static void sound_task(void *params)
 {
@@ -16,9 +16,13 @@ static void sound_task(void *params)
         if (xQueueReceive(alarm_queue, &event,
                           portMAX_DELAY) == pdPASS) {
 
+            int duration = TALA;
+            if (duration == 0)
+                continue;
+
             buzzer.write(0.5f);
 
-            vTaskDelay(pdMS_TO_TICKS(tala * 1000));
+            vTaskDelay(pdMS_TO_TICKS(duration * 1000));
 
             buzzer.write(0.0f);
         }

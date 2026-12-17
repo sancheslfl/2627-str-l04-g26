@@ -15,15 +15,15 @@ static LM75B  sensor(p28, p27);
 static PwmOut ledR(p23), ledG(p24), ledB(p25);
 static bool   sensorOk = false; /* LM75B inicializado com sucesso */
 
-/* ---- Estado: pertence SÓ a esta tarefa (excepto alarmEn, ver getter) ---- */
+/* ---- Estado: pertence SÓ a esta tarefa (excepto ALAT, ver getter) ---- */
 static QueueHandle_t     qReq;
 static SemaphoreHandle_t mI2C;
 static QueueHandle_t     qSound;
 
-static int           pmon  = TEMP_PMON_DEFAULT;
-static int           tlow  = TEMP_TLOW_DEFAULT;
-static int           thigh = TEMP_THIGH_DEFAULT;
-static int           alarmEn = 0;
+extern int PMON;
+extern int TLOW;
+extern int THIGH;
+extern volatile bool ALAT;
 static bool   mmValid = false;  
 static float  recMin, recMax;
 static time_t recMinWhen, recMaxWhen;
@@ -33,9 +33,9 @@ static bool  haveLast = false;
 
 extern "C" __attribute__((weak)) void lcd_show_temp(float t) { (void)t; }
 
-bool temp_is_alarm_enabled(void) { return alarmEn; }
+bool temp_is_alarm_enabled(void) { return ALAT; }
 
-/* ---- LED RGB: azul (<=tlow) -> verde (meio) -> vermelho (>=thigh) ---- */
+/* ---- LED RGB: azul (<=TLOW) -> verde (meio) -> vermelho (>=THIGH) ---- */
 static void rgb_write(float r, float g, float b)
 {
 #if RGB_ACTIVE_LOW
@@ -47,10 +47,10 @@ static void rgb_write(float r, float g, float b)
 static void set_rgb(float t)
 {
     float x;
-    if (thigh <= tlow) {
-        x = (t >= thigh) ? 1.0f : 0.0f;
+    if (THIGH <= TLOW) {
+        x = (t >= THIGH) ? 1.0f : 0.0f;
     } else {
-        x = (t - tlow) / (float)(thigh - tlow);
+        x = (t - TLOW) / (float)(THIGH - TLOW);
         if (x < 0.0f) x = 0.0f;
         if (x > 1.0f) x = 1.0f;
     }
@@ -91,7 +91,7 @@ static int sample(float *out)
     set_rgb(t);
     lcd_show_temp(t);
 
-    if (alarmEn && qSound && (t < tlow || t > thigh)) {
+    if (ALAT && qSound && (t < TLOW || t > THIGH)) {
         AlarmEvt e = ALARM_EVT_TEMP;
         xQueueSend(qSound, &e, 0);          /* nunca bloquear aqui */
     }
@@ -127,28 +127,28 @@ static void handle(const TempReq *rq, TickType_t *lastSample)
         if (rq->a < 0 || rq->a > 99) {
             rs.status = TEMP_ERR_RANGE;
         } else {
-            pmon = (int)rq->a;
+            PMON = (int)rq->a;
             *lastSample = xTaskGetTickCount();   /* novo período conta a partir de agora */
         }
         break;
 
     case TREQ_GET_PARAMS:
-        rs.pmon = pmon;  rs.tlow = tlow;  rs.thigh = thigh;
-        rs.alarmEn = alarmEn;
+        rs.pmon = PMON;  rs.tlow = TLOW;  rs.thigh = THIGH;
+        rs.alarmEn = ALAT;
         break;
 
     case TREQ_SET_THRESH:
         if (rq->a < 0 || rq->a > 50 || rq->b < 0 || rq->b > 50 || rq->a > rq->b) {
             rs.status = TEMP_ERR_RANGE;
         } else {
-            tlow = (int)rq->a;
-            thigh = (int)rq->b;
+            TLOW = (int)rq->a;
+            THIGH = (int)rq->b;
             if (haveLast) set_rgb(lastTemp);      /* a cor depende dos limiares */
         }
         break;
 
     case TREQ_SET_ALARM:
-        alarmEn = (rq->a != 0);
+        ALAT = (rq->a != 0);
         break;
     }
 
@@ -166,9 +166,9 @@ static void temp_task(void *pv)
     sample(&dummy);                              /* primeira leitura no arranque */
 
     for (;;) {
-        TickType_t wait = portMAX_DELAY;         /* pmon == 0: só a pedido */
-        if (pmon > 0) {
-            TickType_t period  = pdMS_TO_TICKS(pmon * 1000);
+        TickType_t wait = portMAX_DELAY;         /* PMON == 0: só a pedido */
+        if (PMON > 0) {
+            TickType_t period  = pdMS_TO_TICKS(PMON * 1000);
             TickType_t elapsed = xTaskGetTickCount() - lastSample;
             wait = (elapsed >= period) ? 0 : (period - elapsed);
         }
@@ -176,8 +176,8 @@ static void temp_task(void *pv)
         if (xQueueReceive(qReq, &rq, wait) == pdTRUE)
             handle(&rq, &lastSample);
 
-        if (pmon > 0) {
-            TickType_t period = pdMS_TO_TICKS(pmon * 1000);
+        if (PMON > 0) {
+            TickType_t period = pdMS_TO_TICKS(PMON * 1000);
             if ((TickType_t)(xTaskGetTickCount() - lastSample) >= period) {
                 lastSample += period;            /* sem deriva acumulada */
                 sample(&dummy);
