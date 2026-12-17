@@ -286,18 +286,18 @@ void cmd_adhb(int argc, char **argv) {
     printf("Hit Bit %s.\r\n", v ? "ativado" : "desativado");
 }
 
-void cmd_adcs(int argc, char **argv) {
+void cmd_adcs(int argc, char **argv)
+{
     int v;
-    if (argc != 2 || !parse_int(argv[1], &v) || (v != 0 && v != 1)) {
+    if (argc != 2 || !parse_int(argv[1], &v) ||
+        (v != 0 && v != 1)) {
         printf("Erro. Uso: adcs <0|1>\r\n");
         return;
     }
-    if (v != 0) {
-        printf("Config Sound ainda nao implementado.\r\n");
-        return;
-    }
-    CS = 0;
-    printf("Config Sound desativado.\r\n");
+
+    CS = v;
+
+    printf("Config Sound %s.\r\n", v ? "ativado" : "desativado");
 }
 
 char* my_fgets(char* ln, int sz, FILE* f)

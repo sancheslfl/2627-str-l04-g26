@@ -5,6 +5,7 @@
 #include "task.h"
 #include "temp_task.h"
 #include "rtc_service.h"
+#include "pwm.h"
 
 #define TEMP_TASK_STACK_WORDS   512     /* medir com uxTaskGetStackHighWaterMark */
 #define TEMP_REQ_QUEUE_LEN      9        /* 1 pedido por cada comando da consola + 1 extra */
@@ -12,7 +13,6 @@
 
 /* ---- Hardware (mbed Application Board) ---- */
 static LM75B  sensor(p28, p27);
-static PwmOut ledR(p23), ledG(p24), ledB(p25);
 static bool   sensorOk = false; /* LM75B inicializado com sucesso */
 
 /* ---- Estado: pertence SÓ a esta tarefa (excepto ALAT, ver getter) ---- */
@@ -39,9 +39,12 @@ bool temp_is_alarm_enabled(void) { return ALAT; }
 static void rgb_write(float r, float g, float b)
 {
 #if RGB_ACTIVE_LOW
-    r = 1.0f - r; g = 1.0f - g; b = 1.0f - b;
+    r = 1.0f - r;
+    g = 1.0f - g;
+    b = 1.0f - b;
 #endif
-    ledR = r; ledG = g; ledB = b;
+
+    pwm_set_rgb(r, g, b);
 }
 
 static void set_rgb(float t)

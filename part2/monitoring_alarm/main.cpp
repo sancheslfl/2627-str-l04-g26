@@ -37,9 +37,15 @@ int main(void)
         return 1;
     }
 
-    // Initialize RTC before any task accesses it
+    // initialize RTC before any task accesses it
     if (!clock_init(alarm_queue)) {
         printf("Failed to initialize RTC\r\n");
+        return 1;
+    }
+
+    // initialize shared PWM
+    if (!pwm_output_init()) {
+        printf("Failed to initialize PWM\r\n");
         return 1;
     }
 
