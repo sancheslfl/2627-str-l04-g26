@@ -6,7 +6,7 @@
 #include <time.h>
 #include "FreeRTOS.h"
 #include "queue.h"
-#include "mbed.h"
+#include "Serial.h"
 #include "task.h"
 #include "console_task.h"
 #include "rtc_service.h"
@@ -17,7 +17,7 @@
 
 #define TEMP_WAIT pdMS_TO_TICKS(1000)
 
-static Serial pc(USBTX, USBRX);
+static mbed::Serial pc(USBTX, USBRX);
 static QueueHandle_t qTempReply;
 
 extern volatile int CS;

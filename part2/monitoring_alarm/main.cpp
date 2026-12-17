@@ -1,4 +1,5 @@
-#include "mbed.h"
+#include <stdio.h>
+#include <stdint.h>
 #include "FreeRTOS.h"
 #include "task.h"
 #include "queue.h"

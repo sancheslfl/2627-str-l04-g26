@@ -1,11 +1,11 @@
-#include "mbed.h"
+#include "AnalogIn.h"
 #include "sound_task.h"
 #include "task.h"
 #include "alarm_evt.h"
 #include "pwm.h"
 
-static AnalogIn pot1(p19);
-static AnalogIn pot2(p20);
+static mbed::AnalogIn pot1(p19);
+static mbed::AnalogIn pot2(p20);
 
 static QueueHandle_t sound_queue;
 

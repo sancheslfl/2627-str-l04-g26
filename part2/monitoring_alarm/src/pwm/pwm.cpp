@@ -1,12 +1,12 @@
-#include "mbed.h"
+#include "PwmOut.h"
 #include "FreeRTOS.h"
 #include "semphr.h"
 #include "pwm.h"
 
-static PwmOut led_r(p23);
-static PwmOut led_g(p24);
-static PwmOut led_b(p25);
-static PwmOut buzzer(p26);
+static mbed::PwmOut led_r(p23);
+static mbed::PwmOut led_g(p24);
+static mbed::PwmOut led_b(p25);
+static mbed::PwmOut buzzer(p26);
 
 static SemaphoreHandle_t pwm_mutex;
 

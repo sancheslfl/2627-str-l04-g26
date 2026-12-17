@@ -1,14 +1,15 @@
-#include "mbed.h"
+#include "DigitalIn.h"
+#include "DigitalOut.h"
 #include "FreeRTOS.h"
 #include "task.h"
 #include "semphr.h"
 #include "hitbit_task.h"
 
-DigitalOut myled1(LED1);
-DigitalOut myled2(LED2);
-DigitalOut myled3(LED3);
-DigitalOut myled4(LED4);
-DigitalIn pb(p14);
+mbed::DigitalOut myled1(LED1);
+mbed::DigitalOut myled2(LED2);
+mbed::DigitalOut myled3(LED3);
+mbed::DigitalOut myled4(LED4);
+mbed::DigitalIn pb(p14);
 
 extern volatile int HB;
 

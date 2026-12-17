@@ -4,6 +4,7 @@
 #include "FreeRTOS.h"
 #include "task.h"
 #include "temp_task.h"
+#include "alarm_evt.h"
 #include "rtc_service.h"
 #include "pwm.h"
 

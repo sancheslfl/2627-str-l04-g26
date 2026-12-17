@@ -3,7 +3,6 @@
 #define RTC_SERVICE_H
 
 #include "FreeRTOS.h"
-#include "task.h"
 #include "queue.h"
 #include <time.h>
 

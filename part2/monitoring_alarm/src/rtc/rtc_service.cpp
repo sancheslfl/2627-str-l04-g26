@@ -1,7 +1,8 @@
 
 #include "rtc_service.h"
 #include "alarm_evt.h"
-#include "mbed.h"
+#include "cmsis.h"
+#include "platform/mbed_rtc_time.h"
 #include "semphr.h"
 
 #include <time.h>
