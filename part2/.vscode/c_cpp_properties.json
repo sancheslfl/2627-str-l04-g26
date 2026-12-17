@@ -15,8 +15,8 @@
                 "${workspaceFolder}/monitoring_alarm/mbed/targets/TARGET_NXP/TARGET_LPC176X",
                 "${workspaceFolder}/monitoring_alarm/mbed/targets/TARGET_NXP/TARGET_LPC176X/TARGET_MBED_LPC1768",
                 "${workspaceFolder}/monitoring_alarm/mbed/targets/TARGET_NXP/TARGET_LPC176X/device",
-                "${workspaceFolder}/monitoring_alarm/freertos-cm3/**",
-                "${workspaceFolder}/monitoring_alarm/drivers/**"
+                "${workspaceFolder}/monitoring_alarm/libs/freertos-cm3/**",
+                "${workspaceFolder}/monitoring_alarm/libs/drivers/**"
             ],
             "defines": [
                 "TARGET_LPC1768",
