@@ -24,6 +24,7 @@
                 "TARGET_MBED_LPC1768",
                 "TARGET_CORTEX_M3",
                 "TARGET_NXP",
+                "DEVICE_ANALOGIN=1",
                 "DEVICE_I2C=1",
                 "DEVICE_PWMOUT=1",
                 "DEVICE_SERIAL=1",
