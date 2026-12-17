@@ -10,7 +10,7 @@
 // RTC initialization
 // ========================================
 extern uint8_t ALAC;
-extern AlarmConfig current_alarm;
+extern AlarmConfig CURRENT_ALARM;
 
 static SemaphoreHandle_t rtc_mutex;
 static QueueHandle_t sound_queue;
@@ -104,9 +104,9 @@ static void disarm_alarm(void)
 
 static void arm_alarm(void)
 {
-    LPC_RTC->ALHOUR = current_alarm.hours;
-    LPC_RTC->ALMIN = current_alarm.minutes;
-    LPC_RTC->ALSEC = current_alarm.seconds;
+    LPC_RTC->ALHOUR = CURRENT_ALARM.hours;
+    LPC_RTC->ALMIN = CURRENT_ALARM.minutes;
+    LPC_RTC->ALSEC = CURRENT_ALARM.seconds;
 
     LPC_RTC->AMR = RTC_ALARM_TIME_ONLY;
 
@@ -212,7 +212,7 @@ AlarmConfig clock_get_alarm(void)
 {
     xSemaphoreTake(rtc_mutex, portMAX_DELAY);
 
-    AlarmConfig config = current_alarm;
+    AlarmConfig config = CURRENT_ALARM;
 
     xSemaphoreGive(rtc_mutex);
 
@@ -228,14 +228,14 @@ int clock_set_alarm(const AlarmConfig *config)
     xSemaphoreTake(rtc_mutex, portMAX_DELAY);
 
     bool changed =
-        current_alarm.hours != config->hours ||
-        current_alarm.minutes != config->minutes ||
-        current_alarm.seconds != config->seconds;
+        CURRENT_ALARM.hours != config->hours ||
+        CURRENT_ALARM.minutes != config->minutes ||
+        CURRENT_ALARM.seconds != config->seconds;
 
     if (changed) {
         disarm_alarm();
 
-        current_alarm = *config;
+        CURRENT_ALARM = *config;
 
         if (ALAC)
             arm_alarm();

@@ -10,7 +10,7 @@ DigitalOut myled3(LED3);
 DigitalOut myled4(LED4);
 DigitalIn pb(p14);
 
-extern volatile int hb;
+extern volatile int HB;
 
 static SemaphoreHandle_t semHitBit;
 
@@ -31,7 +31,7 @@ static void hitbit(void)
 
     display_bits(value);
 
-    while (hb) {
+    while (HB) {
         bool sample = pb.read() != 0;
 
         // Two consecutive samples debounce the joystick button.
@@ -42,7 +42,7 @@ static void hitbit(void)
         }
         last_sample = sample;
         if (value == 0) {
-            for (int i = 0; i < 3 && hb; ++i) {
+            for (int i = 0; i < 3 && HB; ++i) {
                 display_bits(0x0F);
                 vTaskDelay(pdMS_TO_TICKS(500));
                 display_bits(0);
@@ -84,7 +84,7 @@ BaseType_t hitbit_task_init(UBaseType_t priority)
 
 bool hitbit_is_active(void)
 {
-    return hb != 0;
+    return HB != 0;
 }
 
 void hitbit_set_active(bool enabled)
@@ -92,7 +92,7 @@ void hitbit_set_active(bool enabled)
     if (hitbit_is_active() == enabled)
         return;
 
-    hb = enabled;
+    HB = enabled;
     if (enabled)
         xSemaphoreGive(semHitBit);
 }

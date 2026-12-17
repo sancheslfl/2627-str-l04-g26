@@ -19,8 +19,8 @@
 static Serial pc(USBTX, USBRX);
 static QueueHandle_t qTempReply;
 
-extern volatile int cs;
-extern volatile int tala;
+extern volatile int CS;
+extern volatile int TALA;
 
 extern void monitor(void);
 
@@ -158,7 +158,7 @@ void cmd_rp(int argc, char **argv) {
         printf("Erro: timeout na tarefa de temperatura.\r\n");
         return;
     }
-    printf("pmon = %d s | tala = %d s\r\n", rs.pmon, (int)tala);
+    printf("pmon = %d s | tala = %d s\r\n", rs.pmon, (int)TALA);
 }
 
 void cmd_mmp(int argc, char **argv) {
@@ -181,7 +181,7 @@ void cmd_mta(int argc, char **argv) {
         printf("Erro. Uso: mta <t 0..60>\r\n");
         return;
     }
-    tala = t;
+    TALA = t;
     printf("tala atualizado: %d s\r\n", t);
 }
 
@@ -263,7 +263,7 @@ void cmd_rts(int argc, char **argv) {
     (void)argv;
     if (argc != 1) { printf("Uso: rts\r\n"); return; }
     printf("Bubble Level: %d | Hit Bit: %d | Config Sound: %d\r\n",
-           bubble_is_active() ? 1 : 0, hitbit_is_active() ? 1 : 0, (int)cs);
+           bubble_is_active() ? 1 : 0, hitbit_is_active() ? 1 : 0, (int)CS);
 }
 
 void cmd_adbl(int argc, char **argv) {
@@ -296,7 +296,7 @@ void cmd_adcs(int argc, char **argv) {
         printf("Config Sound ainda nao implementado.\r\n");
         return;
     }
-    cs = 0;
+    CS = 0;
     printf("Config Sound desativado.\r\n");
 }
 

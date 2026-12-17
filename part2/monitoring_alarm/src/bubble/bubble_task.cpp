@@ -27,19 +27,19 @@ static MMA7660 acc(p28, p27);
 
 static SemaphoreHandle_t mI2C    = NULL;
 static SemaphoreHandle_t semWake = NULL;       /* acorda a tarefa quando é reativada */
-extern volatile bool bl;                       /* BL = 1 */
+extern volatile bool BL;                       /* BL = 1 */
 
 extern "C" __attribute__((weak)) void lcd_bubble_draw(int dx, int dy) { (void)dx; (void)dy; }
 extern "C" __attribute__((weak)) void lcd_bubble_clear(void) {}
 
 void bubble_set_active(bool on)
 {
-    if (on == bl) return;
-    bl = on;
+    if (on == BL) return;
+    BL = on;
     if (on && semWake) xSemaphoreGive(semWake);
 }
 
-bool bubble_is_active(void) { return bl; }
+bool bubble_is_active(void) { return BL; }
 
 /* g (limitado a +-1) -> pixels */
 static int to_pixels(float g)
@@ -86,7 +86,7 @@ static void bubble_task(void *pv)
     int  lastDx = 0, lastDy = 0;
 
     for (;;) {
-        if (!bl) {
+        if (!BL) {
             if (drawn) { lcd_bubble_clear(); drawn = false; }
             xSemaphoreTake(semWake, portMAX_DELAY);     /* dorme até adbl 1 */
             lastWake = xTaskGetTickCount();
@@ -94,7 +94,7 @@ static void bubble_task(void *pv)
         }
 
         vTaskDelayUntil(&lastWake, pdMS_TO_TICKS(BUBBLE_PERIOD_MS));
-        if (!bl) continue;
+        if (!BL) continue;
 
         float gx, gy;
         if (!read_tilt(&gx, &gy)) continue;

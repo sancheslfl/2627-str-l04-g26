@@ -14,17 +14,18 @@
 #include "hitbit_task.h"
 
 // Initial project parameters and task states (specification, section 3.2)
-int pmon = 5;
-volatile int tala = 3;
-int tlow = 15, thigh = 30;
+int PMON = 5;                            // Temperature monitoring period (s)
+volatile int TALA = 3;                   // Alarm sound duration (s)
+int TLOW = 15;                           // Lower temperature threshold (°C)
+int THIGH = 30;                          // Upper temperature threshold (°C)
 
-uint8_t ALAC = 0;
-volatile bool alat = false;
-AlarmConfig current_alarm = {12, 0, 0};
+uint8_t ALAC = 0;                        // Clock alarm enabled
+volatile bool ALAT = false;              // Temperature alarm enabled
+AlarmConfig CURRENT_ALARM = {12, 0, 0};  // Clock alarm time (h, m, s)
 
-volatile bool bl = true;
-volatile int hb = 0;
-volatile int cs = 0;
+volatile bool BL = true;                 // Bubble Level enabled
+volatile int HB = 0;                     // Hit Bit enabled
+volatile int CS = 0;                     // Config Sound enabled
 
 int main(void)
 {
