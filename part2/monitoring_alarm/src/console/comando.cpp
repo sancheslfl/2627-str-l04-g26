@@ -25,7 +25,6 @@ extern SemaphoreHandle_t semConfSound;
 extern volatile int hb;
 extern volatile int bl;
 extern volatile int cs;
-extern volatile int ALAC;
 extern volatile int alat;
 extern volatile int tala; 
 
@@ -196,7 +195,7 @@ void cmd_rai(int argc, char **argv) {
         return;
     }
     printf("Alarm Clock: %02d:%02d:%02d (%s)\r\n",
-           ac.hours, ac.minutes, ac.seconds, ALAC ? "ativo" : "inativo");
+           ac.hours, ac.minutes, ac.seconds, clock_is_alarm_enabled() ? "ativo" : "inativo");
     printf("Alarm Temp:  tlow=%d C, thigh=%d C (%s)\r\n",
            rs.tlow, rs.thigh, rs.alarmEn ? "ativo" : "inativo");
 }

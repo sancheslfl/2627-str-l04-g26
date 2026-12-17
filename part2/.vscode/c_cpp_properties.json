@@ -4,16 +4,21 @@
             "name": "LPC1768",
             "includePath": [
                 "${workspaceFolder}/monitoring_alarm/src/**",
-                "${workspaceFolder}/monitoring_alarm/mbed/**"
+                "${workspaceFolder}/monitoring_alarm/mbed/**",
+                "${workspaceFolder}/monitoring_alarm/freertos-cm3/**",
+                "${workspaceFolder}/monitoring_alarm/drivers/**"
             ],
             "defines": [
                 "TARGET_LPC1768",
                 "TARGET_LPC176X",
                 "TARGET_CORTEX_M3",
-                "TARGET_NXP"
+                "TARGET_NXP",
+                "DEVICE_SERIAL=1"
             ],
-            "compilerPath": "arm-none-eabi-g++",
-            "intelliSenseMode": "linux-gcc-arm"
+            "compilerPath": "${env:GCC_ARM_PATH}/arm-none-eabi-g++",
+            "intelliSenseMode": "linux-gcc-arm",
+            "cStandard": "gnu99",
+            "cppStandard": "gnu++98"
         }
     ],
     "version": 4
