@@ -41,7 +41,7 @@ static void sound_task(void *params)
             sound_queue, &event, wait);
 
         if (CS) {
-            period_us = 250 + (int)(pot1.read() * 1750.0f);     // converts the potentiometer reading into a period between 250 and 2000 ms
+            period_us = 250 + (int)(pot1.read() * 1750.0f);     // converts the potentiometer reading into a period between 250 and 2000 us
             duty_cycle = 0.05f + pot2.read() * 0.9f;            // converts to values between 5% and 95%
         }
 
