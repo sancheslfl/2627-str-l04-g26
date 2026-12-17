@@ -3,17 +3,32 @@
         {
             "name": "LPC1768",
             "includePath": [
+                "${workspaceFolder}/monitoring_alarm",
                 "${workspaceFolder}/monitoring_alarm/src/**",
-                "${workspaceFolder}/monitoring_alarm/mbed/**",
+                "${workspaceFolder}/monitoring_alarm/mbed",
+                "${workspaceFolder}/monitoring_alarm/mbed/cmsis",
+                "${workspaceFolder}/monitoring_alarm/mbed/cmsis/TARGET_CORTEX_M",
+                "${workspaceFolder}/monitoring_alarm/mbed/drivers",
+                "${workspaceFolder}/monitoring_alarm/mbed/hal",
+                "${workspaceFolder}/monitoring_alarm/mbed/platform",
+                "${workspaceFolder}/monitoring_alarm/mbed/targets/TARGET_NXP",
+                "${workspaceFolder}/monitoring_alarm/mbed/targets/TARGET_NXP/TARGET_LPC176X",
+                "${workspaceFolder}/monitoring_alarm/mbed/targets/TARGET_NXP/TARGET_LPC176X/TARGET_MBED_LPC1768",
+                "${workspaceFolder}/monitoring_alarm/mbed/targets/TARGET_NXP/TARGET_LPC176X/device",
                 "${workspaceFolder}/monitoring_alarm/freertos-cm3/**",
                 "${workspaceFolder}/monitoring_alarm/drivers/**"
             ],
             "defines": [
                 "TARGET_LPC1768",
                 "TARGET_LPC176X",
+                "TARGET_MBED_LPC1768",
                 "TARGET_CORTEX_M3",
                 "TARGET_NXP",
-                "DEVICE_SERIAL=1"
+                "DEVICE_I2C=1",
+                "DEVICE_PWMOUT=1",
+                "DEVICE_SERIAL=1",
+                "DEVICE_SPI=1",
+                "MBED_CONF_PLATFORM_DEFAULT_SERIAL_BAUD_RATE=9600"
             ],
             "compilerPath": "${env:GCC_ARM_PATH}/arm-none-eabi-g++",
             "intelliSenseMode": "linux-gcc-arm",
