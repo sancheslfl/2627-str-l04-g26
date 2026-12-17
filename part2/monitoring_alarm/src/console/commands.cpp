@@ -13,6 +13,7 @@
 #include "temp_task.h"
 #include "hitbit_task.h"
 #include "bubble_task.h"
+#include "sound_task.h"
 
 #define TEMP_WAIT pdMS_TO_TICKS(1000)
 
@@ -295,7 +296,7 @@ void cmd_adcs(int argc, char **argv)
         return;
     }
 
-    CS = v;
+    sound_set_config_enabled(v != 0);
 
     printf("Config Sound %s.\r\n", v ? "ativado" : "desativado");
 }

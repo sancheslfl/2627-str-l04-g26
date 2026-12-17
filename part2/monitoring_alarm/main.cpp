@@ -12,6 +12,7 @@
 #include "console_task.h"
 #include "lcd_task.h"
 #include "hitbit_task.h"
+#include "pwm.h"
 
 int PMON = 5;                            // temperature monitoring period (s)
 volatile int TALA = 3;                   // alarm sound duration (s)
