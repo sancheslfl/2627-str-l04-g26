@@ -13,11 +13,6 @@
 extern "C" {
 #endif
 
-/* Valores iniciais (enunciado) */
-#define TEMP_PMON_DEFAULT    5
-#define TEMP_TLOW_DEFAULT   25
-#define TEMP_THIGH_DEFAULT  30
-
 /* Códigos de estado das respostas */
 #define TEMP_OK            0
 #define TEMP_ERR_RANGE    -1   /* argumento fora do intervalo */

@@ -10,7 +10,7 @@
 // RTC initialization
 // ========================================
 extern uint8_t ALAC;
-static AlarmConfig current_alarm = {12, 0, 0};
+extern AlarmConfig current_alarm;
 
 static SemaphoreHandle_t rtc_mutex;
 static QueueHandle_t sound_queue;
@@ -259,5 +259,14 @@ bool clock_is_alarm_enabled(void)
 
 void clock_set_alarm_enabled(bool enabled)
 {
-    ALAC = enabled;
+    xSemaphoreTake(rtc_mutex, portMAX_DELAY);
+
+    if (ALAC != enabled) {
+        disarm_alarm();
+        ALAC = enabled;
+        if (ALAC)
+            arm_alarm();
+    }
+
+    xSemaphoreGive(rtc_mutex);
 }

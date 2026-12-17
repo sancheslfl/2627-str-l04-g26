@@ -15,15 +15,15 @@ static LM75B  sensor(p28, p27);
 static PwmOut ledR(p23), ledG(p24), ledB(p25);
 static bool   sensorOk = false; /* LM75B inicializado com sucesso */
 
-/* ---- Estado: pertence SÓ a esta tarefa (excepto alarmEn, ver getter) ---- */
+/* ---- Estado: pertence SÓ a esta tarefa (excepto alat, ver getter) ---- */
 static QueueHandle_t     qReq;
 static SemaphoreHandle_t mI2C;
 static QueueHandle_t     qSound;
 
-static int           pmon  = TEMP_PMON_DEFAULT;
-static int           tlow  = TEMP_TLOW_DEFAULT;
-static int           thigh = TEMP_THIGH_DEFAULT;
-static int           alarmEn = 0;
+extern int pmon;
+extern int tlow;
+extern int thigh;
+extern volatile bool alat;
 static bool   mmValid = false;  
 static float  recMin, recMax;
 static time_t recMinWhen, recMaxWhen;
@@ -33,7 +33,7 @@ static bool  haveLast = false;
 
 extern "C" __attribute__((weak)) void lcd_show_temp(float t) { (void)t; }
 
-bool temp_is_alarm_enabled(void) { return alarmEn; }
+bool temp_is_alarm_enabled(void) { return alat; }
 
 /* ---- LED RGB: azul (<=tlow) -> verde (meio) -> vermelho (>=thigh) ---- */
 static void rgb_write(float r, float g, float b)
@@ -91,7 +91,7 @@ static int sample(float *out)
     set_rgb(t);
     lcd_show_temp(t);
 
-    if (alarmEn && qSound && (t < tlow || t > thigh)) {
+    if (alat && qSound && (t < tlow || t > thigh)) {
         AlarmEvt e = ALARM_EVT_TEMP;
         xQueueSend(qSound, &e, 0);          /* nunca bloquear aqui */
     }
@@ -134,7 +134,7 @@ static void handle(const TempReq *rq, TickType_t *lastSample)
 
     case TREQ_GET_PARAMS:
         rs.pmon = pmon;  rs.tlow = tlow;  rs.thigh = thigh;
-        rs.alarmEn = alarmEn;
+        rs.alarmEn = alat;
         break;
 
     case TREQ_SET_THRESH:
@@ -148,7 +148,7 @@ static void handle(const TempReq *rq, TickType_t *lastSample)
         break;
 
     case TREQ_SET_ALARM:
-        alarmEn = (rq->a != 0);
+        alat = (rq->a != 0);
         break;
     }
 

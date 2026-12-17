@@ -1,6 +1,6 @@
 #include <math.h>
 #include "mbed.h"
-#include "txCmdFRTOS/MMA7660.h"
+#include "MMA7660.h"
 #include "FreeRTOS.h"      /* tem de vir ANTES de task.h */
 #include "task.h"
 #include "bubble_task.h"
@@ -27,22 +27,22 @@ static MMA7660 acc(p28, p27);
 
 static SemaphoreHandle_t mI2C    = NULL;
 static SemaphoreHandle_t semWake = NULL;       /* acorda a tarefa quando é reativada */
-static volatile bool     active  = true;       /* BL = 1 */
+extern volatile bool bl;                       /* BL = 1 */
 
-extern "C" __attribute__((weak)) void lcdBubbleDraw(int dx, int dy) { (void)dx; (void)dy; }
-extern "C" __attribute__((weak)) void lcdBubbleClear(void) {}
+extern "C" __attribute__((weak)) void lcd_bubble_draw(int dx, int dy) { (void)dx; (void)dy; }
+extern "C" __attribute__((weak)) void lcd_bubble_clear(void) {}
 
-void bubbleSetActive(bool on)
+void bubble_set_active(bool on)
 {
-    if (on == active) return;
-    active = on;
+    if (on == bl) return;
+    bl = on;
     if (on && semWake) xSemaphoreGive(semWake);
 }
 
-bool bubbleIsActive(void) { return active; }
+bool bubble_is_active(void) { return bl; }
 
 /* g (limitado a +-1) -> pixels */
-static int toPixels(float g)
+static int to_pixels(float g)
 {
     if (g >  1.0f) g =  1.0f;
     if (g < -1.0f) g = -1.0f;
@@ -51,7 +51,7 @@ static int toPixels(float g)
 }
 
 /* Devolve false se não conseguiu ler (sensor não responde). */
-static bool readTilt(float *gx, float *gy)
+static bool read_tilt(float *gx, float *gy)
 {
 #if BUBBLE_SIMULATE
     static float ang = 0.0f;
@@ -78,7 +78,7 @@ static bool readTilt(float *gx, float *gy)
 #endif
 }
 
-static void vTaskBubble(void *pv)
+static void bubble_task(void *pv)
 {
     (void)pv;
     TickType_t lastWake = xTaskGetTickCount();
@@ -86,24 +86,24 @@ static void vTaskBubble(void *pv)
     int  lastDx = 0, lastDy = 0;
 
     for (;;) {
-        if (!active) {
-            if (drawn) { lcdBubbleClear(); drawn = false; }
+        if (!bl) {
+            if (drawn) { lcd_bubble_clear(); drawn = false; }
             xSemaphoreTake(semWake, portMAX_DELAY);     /* dorme até adbl 1 */
             lastWake = xTaskGetTickCount();
             continue;
         }
 
         vTaskDelayUntil(&lastWake, pdMS_TO_TICKS(BUBBLE_PERIOD_MS));
-        if (!active) continue;
+        if (!bl) continue;
 
         float gx, gy;
-        if (!readTilt(&gx, &gy)) continue;
+        if (!read_tilt(&gx, &gy)) continue;
 
-        int dx = BUBBLE_SIGN_X * toPixels(gx);
-        int dy = BUBBLE_SIGN_Y * toPixels(gy);
+        int dx = BUBBLE_SIGN_X * to_pixels(gx);
+        int dy = BUBBLE_SIGN_Y * to_pixels(gy);
 
         if (!drawn || dx != lastDx || dy != lastDy) {   /* só redesenha se mudou */
-            lcdBubbleDraw(dx, dy);
+            lcd_bubble_draw(dx, dy);
             drawn = true;
             lastDx = dx;
             lastDy = dy;
@@ -111,10 +111,10 @@ static void vTaskBubble(void *pv)
     }
 }
 
-BaseType_t bubbleTaskInit(UBaseType_t priority, SemaphoreHandle_t i2cMutex)
+BaseType_t bubble_task_init(UBaseType_t priority, SemaphoreHandle_t i2cMutex)
 {
     mI2C    = i2cMutex;
     semWake = xSemaphoreCreateBinary();
     if (semWake == NULL) return pdFAIL;
-    return xTaskCreate(vTaskBubble, "Bubble", BUBBLE_TASK_STACK_WORDS, NULL, priority, NULL);
+    return xTaskCreate(bubble_task, "Bubble", BUBBLE_TASK_STACK_WORDS, NULL, priority, NULL);
 }

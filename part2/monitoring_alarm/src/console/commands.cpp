@@ -6,29 +6,23 @@
 #include <time.h>
 #include "FreeRTOS.h"
 #include "queue.h"
-#include "semphr.h"
-#include "ipc.h"
-#include "src/rtc/rtc_service.h"
-#include "src/temperature/temp_task.h"
+#include "mbed.h"
+#include "task.h"
+#include "console_task.h"
+#include "rtc_service.h"
+#include "temp_task.h"
+#include "hitbit_task.h"
 #include "bubble_task.h"
 
 #define TEMP_WAIT pdMS_TO_TICKS(1000)
 
-extern QueueHandle_t qTempReply;
+static Serial pc(USBTX, USBRX);
+static QueueHandle_t qTempReply;
 
-extern SemaphoreHandle_t semHitBit;
-extern SemaphoreHandle_t semAlarmClock;
-extern SemaphoreHandle_t semAlarmTemp;
-extern SemaphoreHandle_t semBubbleLv;
-extern SemaphoreHandle_t semConfSound;
-
-extern volatile int hb;
-extern volatile int bl;
 extern volatile int cs;
-extern volatile int alat;
-extern volatile int tala; 
+extern volatile int tala;
 
-extern void ui_cmd_detetado(const char* nome_cmd);
+extern void monitor(void);
 
 
 static int parse_int(const char *s, int *out) {
@@ -123,12 +117,21 @@ void cmd_rmm(int argc, char **argv) {
         printf("Sem registos de min/max.\r\n");
         return;
     }
-    struct tm *t = localtime(&rs.tminWhen);
+    struct tm time_buffer;
+    struct tm *t = localtime_r(&rs.tminWhen, &time_buffer);
+    if (t == NULL) {
+        printf("Erro: timestamp invalido.\r\n");
+        return;
+    }
     printf("Min: %.1f C (%02d/%02d/%04d %02d:%02d:%02d)\r\n",
            rs.tmin, t->tm_mday, t->tm_mon + 1, t->tm_year + 1900,
            t->tm_hour, t->tm_min, t->tm_sec);
 
-    t = localtime(&rs.tmaxWhen);
+    t = localtime_r(&rs.tmaxWhen, &time_buffer);
+    if (t == NULL) {
+        printf("Erro: timestamp invalido.\r\n");
+        return;
+    }
     printf("Max: %.1f C (%02d/%02d/%04d %02d:%02d:%02d)\r\n",
            rs.tmax, t->tm_mday, t->tm_mon + 1, t->tm_year + 1900,
            t->tm_hour, t->tm_min, t->tm_sec);
@@ -260,7 +263,7 @@ void cmd_rts(int argc, char **argv) {
     (void)argv;
     if (argc != 1) { printf("Uso: rts\r\n"); return; }
     printf("Bubble Level: %d | Hit Bit: %d | Config Sound: %d\r\n",
-           bubbleIsActive() ? 1 : 0, (int)hb, (int)cs);
+           bubble_is_active() ? 1 : 0, hitbit_is_active() ? 1 : 0, (int)cs);
 }
 
 void cmd_adbl(int argc, char **argv) {
@@ -269,7 +272,7 @@ void cmd_adbl(int argc, char **argv) {
         printf("Erro. Uso: adbl <0|1>\r\n");
         return;
     }
-    bubbleSetActive(v != 0);
+    bubble_set_active(v != 0);
     printf("Bubble Level %s.\r\n", v ? "ativado" : "desativado");
 }
 
@@ -279,8 +282,7 @@ void cmd_adhb(int argc, char **argv) {
         printf("Erro. Uso: adhb <0|1>\r\n");
         return;
     }
-    hb = v;
-    if (hb == 1) xSemaphoreGive(semHitBit);
+    hitbit_set_active(v != 0);
     printf("Hit Bit %s.\r\n", v ? "ativado" : "desativado");
 }
 
@@ -290,7 +292,59 @@ void cmd_adcs(int argc, char **argv) {
         printf("Erro. Uso: adcs <0|1>\r\n");
         return;
     }
-    cs = v;
-    if (cs == 1) xSemaphoreGive(semConfSound);
-    printf("Config Sound %s (tarefa ainda nao implementada).\r\n", v ? "ativado" : "desativado");
+    if (v != 0) {
+        printf("Config Sound ainda nao implementado.\r\n");
+        return;
+    }
+    cs = 0;
+    printf("Config Sound desativado.\r\n");
+}
+
+char* my_fgets(char* ln, int sz, FILE* f)
+{
+    (void)f;
+
+    int i = 0;
+    char c;
+
+    while (i < sz - 1) {
+        while (!pc.readable())
+            vTaskDelay(pdMS_TO_TICKS(1));
+
+        c = pc.getc();
+
+        if (c == '\n' || c == '\r') {
+            if (i == 0)
+                continue;
+
+            pc.printf("\r\n");
+            break;
+        }
+
+        pc.putc(c);
+        ln[i++] = c;
+    }
+
+    ln[i] = '\0';
+    return ln;
+}
+
+static void console_task(void *params)
+{
+    (void)params;
+
+    for (;;) {
+        monitor();
+    }
+}
+
+BaseType_t console_task_init(UBaseType_t priority)
+{
+    pc.baud(115200);
+    qTempReply = xQueueCreate(1, sizeof(TempResp));
+    if (qTempReply == NULL)
+        return pdFAIL;
+
+    return xTaskCreate(console_task, "Console", 4 * configMINIMAL_STACK_SIZE,
+                       NULL, priority, NULL);
 }
