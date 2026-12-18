@@ -95,7 +95,7 @@ static int sample(float *out)
     lcd_show_temp(t);
 
     if (ALAT && qSound && (t < TLOW || t > THIGH)) {
-        AlarmEvt e = ALARM_EVT_TEMP;
+        SoundEvt e = SOUND_EVT_TEMP_ALARM;
         xQueueSend(qSound, &e, 0);          /* nunca bloquear aqui */
     }
 

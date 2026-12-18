@@ -7,7 +7,7 @@
 #include "rtc_service.h"
 #include "temp_task.h"
 #include "sound_task.h"
-#include "alarm_evt.h"
+#include "sound_evt.h"
 #include "bubble_task.h"
 #include "console_task.h"
 #include "lcd_task.h"
@@ -30,16 +30,16 @@ volatile int CS = 0;                     // config sound enabled
 int main(void)
 {
     // Shared communication and synchronization resources
-    QueueHandle_t alarm_queue = xQueueCreate(4, sizeof(AlarmEvt));
+    QueueHandle_t sound_queue = xQueueCreate(4, sizeof(SoundEvt));
     SemaphoreHandle_t i2c_mutex = xSemaphoreCreateMutex();
 
-    if (alarm_queue == NULL || i2c_mutex == NULL) {
+    if (sound_queue == NULL || i2c_mutex == NULL) {
         printf("Failed to initialize shared resources\r\n");
         return 1;
     }
 
     // initialize RTC before any task accesses it
-    if (!clock_init(alarm_queue)) {
+    if (!clock_init(sound_queue)) {
         printf("Failed to initialize RTC\r\n");
         return 1;
     }
@@ -51,13 +51,13 @@ int main(void)
     }
 
     // Sound task
-    if (sound_task_init(tskIDLE_PRIORITY + 2, alarm_queue) != pdPASS) {
+    if (sound_task_init(tskIDLE_PRIORITY + 2, sound_queue) != pdPASS) {
         printf("Failed to initialize sound task\r\n");
         return 1;
     }
 
     // Temperature task
-    if (temp_task_init(tskIDLE_PRIORITY + 2, i2c_mutex, alarm_queue) != pdPASS) {
+    if (temp_task_init(tskIDLE_PRIORITY + 2, i2c_mutex, sound_queue) != pdPASS) {
         printf("Failed to initialize temperature task\r\n");
         return 1;
     }

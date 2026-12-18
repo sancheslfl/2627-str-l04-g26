@@ -1,6 +1,6 @@
 
 #include "rtc_service.h"
-#include "alarm_evt.h"
+#include "sound_evt.h"
 #include "mbed.h"
 #include "semphr.h"
 
@@ -85,7 +85,7 @@ static void rtc_alarm_isr(void)
     if (sound_queue == NULL)
         return;
 
-    AlarmEvt event = ALARM_EVT_CLOCK;
+    SoundEvt event = SOUND_EVT_CLOCK_ALARM;
     BaseType_t higher_priority_task_woken = pdFALSE;
 
     xQueueSendFromISR(sound_queue, &event, &higher_priority_task_woken);

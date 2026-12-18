@@ -1,7 +1,7 @@
 #include "mbed.h"
 #include "sound_task.h"
 #include "task.h"
-#include "alarm_evt.h"
+#include "sound_evt.h"
 #include "pwm.h"
 
 static AnalogIn pot1(p19);
@@ -19,7 +19,7 @@ void sound_set_config_enabled(bool enabled)
 
     CS = enabled;
 
-    AlarmEvt event = SOUND_EVT_CONFIG_CHANGED;
+    SoundEvt event = SOUND_EVT_CONFIG_CHANGED;
     xQueueSend(sound_queue, &event, 0);
 }
 
@@ -27,7 +27,7 @@ static void sound_task(void *params)
 {
     (void)params;
 
-    AlarmEvt event;
+    SoundEvt event;
 
     int period_us = PWM_DEFAULT_PERIOD_US;
     float duty_cycle = 0.5f;
@@ -62,12 +62,12 @@ static void sound_task(void *params)
     }
 }
 
-BaseType_t sound_task_init(UBaseType_t priority, QueueHandle_t alarm_queue)
+BaseType_t sound_task_init(UBaseType_t priority, QueueHandle_t queue)
 {
-    if (alarm_queue == NULL)
+    if (queue == NULL)
         return pdFAIL;
 
-    sound_queue = alarm_queue;
+    sound_queue = queue;
 
     return xTaskCreate(sound_task, "Sound",
                        configMINIMAL_STACK_SIZE,

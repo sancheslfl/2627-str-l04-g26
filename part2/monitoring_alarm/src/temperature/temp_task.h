@@ -7,7 +7,7 @@
 #include "FreeRTOS.h"
 #include "queue.h"
 #include "semphr.h"
-#include "alarm_evt.h"
+#include "sound_evt.h"
 
 #ifdef __cplusplus
 extern "C" {
@@ -48,7 +48,7 @@ typedef struct {
 
 /* Cria fila de pedidos e tarefa. i2cMutex: mutex partilhado do barramento I2C
    (LM75B e MMA7660 usam p28/p27); pode ser NULL só em testes isolados.
-   soundQueue: fila de AlarmEvt da tarefa Som; pode ser NULL (sem alarmes). */
+   soundQueue: fila de SoundEvt da tarefa Som; pode ser NULL (sem alarmes). */
 BaseType_t temp_task_init(UBaseType_t priority,
                         SemaphoreHandle_t i2cMutex,
                         QueueHandle_t soundQueue);
